@@ -1,0 +1,9 @@
+# 本地 clangd 项目配置（由 generate_navigation.py 自动生成）
+CompileFlags:
+  Add:
+    - -Wno-unknown-attributes
+    - -Wno-unused-parameter
+    - -Wno-missing-declarations
+Diagnostics:
+  Suppress:
+    - unused-includes

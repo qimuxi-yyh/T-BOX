@@ -1,0 +1,19 @@
+# Keil build outputs and per-user settings
+/Output/
+/Projects/MDK-ARM/Objects/
+/Projects/MDK-ARM/Listings/
+*.uvguix.*
+*.uvoptx
+
+# Generated editor files
+/.cache/
+/compile_commands.json
+/.vscode/c_cpp_properties.json
+/.vscode/settings.json
+/.vscode/verify_report.json
+/Projects/MDK-ARM/.vscode/
+*.log
+*.bak
+
+# Local deployment credentials
+.env
