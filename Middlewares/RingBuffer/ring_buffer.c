@@ -1,6 +1,5 @@
 #include "ring_buffer.h"
 #include "stdbool.h"
-#include <cstdint>
 #include <stdint.h>
 #include <string.h>
 
@@ -58,7 +57,7 @@ uint32_t RingBuffer_WriteBlock(RingBuffer_t *rb, const uint8_t *data, uint32_t l
 
     uint32_t mask = rb->size -1;
     uint32_t head_offset = rb->head & mask;
-    uint32_t space_to_end = rb->size - head_offset;
+    uint32_t space_to_end = rb->size - head_offset;/*计算出剩余的空间*/
 
     if(to_write < space_to_end)
     {

@@ -152,7 +152,7 @@ void OLED_Refresh(void)
 {
     /* 1. 设置列地址范围 0~127 */
     OLED_WriteCmd(0x21);
-     OLED_WriteCmd(0);
+    OLED_WriteCmd(0);
     OLED_WriteCmd(127);
 
     /* 2. 设置页地址范围 0~7 */
