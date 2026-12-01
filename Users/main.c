@@ -1,12 +1,14 @@
 #include "stm32f1xx_hal.h"
 #include "FreeRTOS.h"
 #include "task.h"
+
 #include "usart2.h"
 #include "bsp_led.h"
 #include "bsp_uart_dma.h"
 #include "task_can.h"
 #include "task_comm.h"
 #include "task_ui.h"
+#include "ota_metadata.h"
 
 
 
@@ -16,7 +18,8 @@ void SystemClock_Config(void);
 
 int main(void)
 {
-    
+    SCB->VTOR = APP_START_ADDR;
+    __DSB();
 
     HAL_Init();
 

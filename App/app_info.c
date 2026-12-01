@@ -81,5 +81,62 @@ static bool Meta_WriteNext(uint32_t current_addr, Ota_Record_t *new_rec)
         return false; 
     }
 
+    /* 2. 先写入除 commit_flag 之外的前面所有半字 */
+    const uint16_t *src = (const uint16_t *)new_rec;
+    uint32_t words_before_flag = offsetof(Ota_Record_t, commit_flag) / 2;
+    for (uint32_t i = 0; i < words_before_flag; i++)
+    {
+        if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_HALFWORD, target_addr + i * 2, src[i]) != HAL_OK)
+        {
+            HAL_FLASH_Lock();
+            return false;
+        }
+    }
 
+    /* 3. 最后原子写入尾标 commit_flag (0x5AA5) */
+    if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_HALFWORD,
+                          target_addr + offsetof(Ota_Record_t, commit_flag),
+                          new_rec->commit_flag) != HAL_OK)
+    {
+        HAL_FLASH_Lock();
+        return false;
+    }
+    HAL_FLASH_Lock();
+
+    /* 4. 读回全结构一致性校验 */
+    return (memcmp((const void *)target_addr, new_rec, sizeof(Ota_Record_t)) == 0);
+}
+
+void App_ConfirmBootIfNeeded(void)
+{
+    Ota_Record_t rec;
+    uint32_t cur_addr = Meta_ReadLatest(&rec);
+
+    if(cur_addr != 0 && rec.state == OTA_STATE_TRIAL)
+    {
+        rec.state = OTA_STATE_CONFIRMED;
+        if(Meta_WriteNext(cur_addr, &rec))
+        {
+            printf("[OTA] New firmware v%u.%u.%u CONFIRMED!\r\n",
+                   (unsigned)((APP_FW_VERSION >> 16) & 0xFF),
+                   (unsigned)((APP_FW_VERSION >> 8) & 0xFF),
+                   (unsigned)(APP_FW_VERSION & 0xFF));
+        }
+        else
+        {
+            printf("[OTA] Confirm write FAILED!\r\n");
+        }
+    }
+}
+
+uint8_t App_IsBootConfirmed(void)
+{
+    Ota_Record_t rec;
+    uint32_t cur_addr = Meta_ReadLatest(&rec);
+    if (cur_addr != 0 && rec.state == OTA_STATE_CONFIRMED)
+    {
+        return 1;
+    }
+
+    return 0;
 }

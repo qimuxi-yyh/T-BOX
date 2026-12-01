@@ -3,6 +3,9 @@
 #include "bsp_uart_dma.h"
 #include "bsp_led.h"
 #include "tbox_protocol.h"
+#include "app_info.h"
+
+
 #include "FreeRTOS.h"
 #include "task.h"
 #include "queue.h"
@@ -68,6 +71,8 @@ void Task_UartParser(void *pvParameters)
 
     uint8_t byte = 0;
 
+    App_ConfirmBootIfNeeded();
+
     for (;;)
     {
         /* 只要环形队列有数据，就持续喂给状态机 */
@@ -103,7 +108,16 @@ void Task_UartParser(void *pvParameters)
                 /* 收到版本查询 0x12 */
                 else if (rx_frame.cmd == CMD_INFO_REQ)
                 {
-                    uint8_t resp_payload[7] = {0x00, 0x00, 0x01, 0x00, TBOX_PROTOCOL_VER, 0x01, rx_frame.seq};
+                    uint32_t ver = APP_FW_VERSION;
+                    uint8_t resp_payload[7];
+                    resp_payload[0] = (uint8_t)(ver & 0xFF);
+                    resp_payload[1] = (uint8_t)((ver >> 8) & 0xFF);
+                    resp_payload[2] = (uint8_t)((ver >> 16) & 0xFF);
+                    resp_payload[3] = (uint8_t)((ver >> 24) & 0xFF);
+                    resp_payload[4] = TBOX_PROTOCOL_VER;
+                    resp_payload[5] = App_IsBootConfirmed();
+                    resp_payload[6] = rx_frame.seq;
+
                     uint8_t tx_temp[32];
                     uint16_t len = TBox_Encode(CMD_INFO_RESP, 0x00, resp_payload, 7, tx_temp, sizeof(tx_temp));
                     BSP_Uart1_Transmit_DMA(tx_temp, len);
